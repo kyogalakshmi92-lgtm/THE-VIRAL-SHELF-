@@ -1,0 +1,1434 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>The Viral Shelf — Curated Viral Finds</title>
+  <!-- Google Fonts: Inter & Playfair Display for luxury editorial feel -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Playfair+Display:ital,wght@0,600;0,700;1,600&display=swap" rel="stylesheet" />
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            abyssal: '#0E2931',
+            slateTeal: '#12484C',
+            seafoam: '#2B7574',
+            crimson: '#861211',
+            crimsonHover: '#a11615',
+            offwhite: '#E2E2E0',
+          },
+          fontFamily: {
+            sans: ['Inter', 'sans-serif'],
+            serif: ['Playfair Display', 'serif'],
+          },
+        },
+      },
+    };
+  </script>
+</head>
+<body class="bg-abyssal text-offwhite font-sans antialiased min-h-screen flex flex-col selection:bg-crimson selection:text-offwhite">
+
+  <!-- Toast Notification Banner (Replaces alert) -->
+  <div id="toast-container" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 pointer-events-none"></div>
+
+  <!-- Top Social Bio Bar -->
+  <div class="bg-slateTeal border-b border-seafoam/35 text-xs">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-2 flex flex-wrap items-center justify-between gap-2">
+      <p class="text-offwhite/85 font-medium flex items-center gap-1.5">
+        <span class="inline-block w-2 h-2 rounded-full bg-crimson animate-pulse"></span>
+        <span>Seen it on Reels? Type the <strong class="text-offwhite font-semibold">#Code</strong> in search to find it instantly!</span>
+      </p>
+      <div class="flex items-center gap-2 sm:gap-3">
+        <button
+          onclick="openSocialLink('instagram')"
+          class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-abyssal/80 hover:bg-abyssal border border-seafoam/45 text-offwhite font-medium transition-colors"
+        >
+          <svg class="w-3.5 h-3.5 text-crimson" fill="currentColor" viewBox="0 0 24 24">
+            <path d="M12 2.163c3.204 0 3.584.012 4.85.07 3.252.148 4.771 1.691 4.919 4.919.058 1.265.069 1.645.069 4.849 0 3.205-.012 3.584-.069 4.849-.149 3.225-1.664 4.771-4.919 4.919-1.266.058-1.644.07-4.85.07-3.204 0-3.584-.012-4.849-.07-3.26-.149-4.771-1.699-4.919-4.92-.058-1.265-.07-1.644-.07-4.849 0-3.204.013-3.583.07-4.849.149-3.227 1.664-4.771 4.919-4.919 1.266-.057 1.645-.069 4.849-.069zm0-2.163c-3.259 0-3.667.014-4.947.072-4.358.2-6.78 2.618-6.98 6.98-.059 1.281-.073 1.689-.073 4.948 0 3.259.014 3.668.072 4.948.2 4.358 2.618 6.78 6.98 6.98 1.281.058 1.689.072 4.948.072 3.259 0 3.668-.014 4.948-.072 4.354-.2 6.782-2.618 6.979-6.98.059-1.28.073-1.689.073-4.948 0-3.259-.014-3.667-.072-4.947-.196-4.354-2.617-6.78-6.979-6.98-1.281-.059-1.69-.073-4.949-.073zm0 5.838c-3.403 0-6.162 2.759-6.162 6.162s2.759 6.163 6.162 6.163 6.162-2.759 6.162-6.163c0-3.403-2.759-6.162-6.162-6.162zm0 10.162c-2.209 0-4-1.79-4-4 0-2.209 1.791-4 4-4s4 1.791 4 4c0 2.21-1.791 4-4 4zm6.406-11.845c-.796 0-1.441.645-1.441 1.44s.645 1.44 1.441 1.44c.795 0 1.439-.645 1.439-1.44s-.644-1.44-1.439-1.44z"/>
+          </svg>
+          <span>Follow on Instagram</span>
+        </button>
+        <button
+          onclick="openSocialLink('dealsChannel')"
+          class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-crimson hover:bg-crimsonHover text-offwhite font-medium transition-colors shadow-sm"
+        >
+          <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 19l9 2-9-18-9 18 9-2zm0 0v-8" />
+          </svg>
+          <span>Join Telegram / WhatsApp Deals</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Sticky Top Navigation Bar -->
+  <header class="sticky top-0 z-40 bg-abyssal/90 backdrop-blur-md border-b border-seafoam/30 shadow-lg">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 sm:h-20 flex items-center justify-between gap-2 sm:gap-3">
+      <!-- Brand Logo / Title -->
+      <a href="#" onclick="resetFilters(event)" class="flex items-center gap-2.5 shrink-0 group">
+        <div class="w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-gradient-to-br from-seafoam to-slateTeal border border-seafoam/60 flex items-center justify-center shadow-md group-hover:border-crimson transition-colors">
+          <svg class="w-5 h-5 text-offwhite" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M16 11V7a4 4 0 00-8 0v4M5 9h14l1 12H4L5 9z" />
+          </svg>
+        </div>
+        <div>
+          <span class="font-serif text-lg sm:text-2xl font-bold tracking-tight text-offwhite block leading-none">
+            The Viral <span class="text-crimson">Shelf</span>
+          </span>
+          <span class="text-[10px] sm:text-xs uppercase tracking-widest text-offwhite/65 hidden sm:block">Curated Viral Finds &bull; Shop the Reel</span>
+        </div>
+      </a>
+
+      <!-- Search Bar (Supports Product Name, Keywords & Reels Find Code #01) -->
+      <div class="flex-1 max-w-md mx-1 sm:mx-5">
+        <div class="relative">
+          <input
+            type="text"
+            id="search-input"
+            placeholder="Search #01, #04, gadgets, decor..."
+            class="w-full bg-slateTeal/80 text-offwhite placeholder-offwhite/50 text-xs sm:text-sm rounded-xl pl-9 sm:pl-10 pr-8 py-2.5 border border-seafoam/40 focus:outline-none focus:border-seafoam focus:ring-1 focus:ring-seafoam transition-all"
+          />
+          <svg class="w-4 h-4 text-offwhite/60 absolute left-3 sm:left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-4.35-4.35M17 11A6 6 0 115 11a6 6 0 0112 0z" />
+          </svg>
+          <button id="clear-search-btn" onclick="clearSearch()" class="hidden absolute right-2.5 top-1/2 -translate-y-1/2 text-offwhite/60 hover:text-offwhite p-1" aria-label="Clear search">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+            </svg>
+          </button>
+        </div>
+      </div>
+
+      <!-- Right Action Controls: Wishlist Toggle + Admin Lock -->
+      <div class="flex items-center gap-2 shrink-0">
+        <!-- Wishlist Filter Toggle Button -->
+        <button
+          onclick="toggleWishlistFilter()"
+          id="header-wishlist-btn"
+          title="View Saved Wishlist"
+          aria-label="View Saved Wishlist"
+          class="relative p-2.5 rounded-xl bg-slateTeal/70 hover:bg-slateTeal border border-seafoam/35 hover:border-seafoam text-offwhite transition-all flex items-center gap-1.5"
+        >
+          <svg id="header-heart-icon" class="w-4 h-4 sm:w-5 sm:h-5 text-crimson" fill="currentColor" viewBox="0 0 24 24">
+            <path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z" />
+          </svg>
+          <span class="hidden md:inline text-xs font-medium">Saved</span>
+          <span id="wishlist-count-badge" class="px-1.5 py-0.5 text-[10px] font-bold rounded-full bg-crimson text-offwhite leading-none">0</span>
+        </button>
+
+        <!-- Subtle Admin Lock Icon Button -->
+        <button
+          onclick="openAdminAuth()"
+          title="Owner Admin Dashboard"
+          aria-label="Owner Admin Dashboard"
+          class="p-2.5 rounded-xl bg-slateTeal/60 hover:bg-slateTeal border border-seafoam/30 hover:border-seafoam text-offwhite/80 hover:text-offwhite transition-all flex items-center gap-1.5"
+        >
+          <svg class="w-4 h-4 sm:w-5 sm:h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z" />
+          </svg>
+          <span class="hidden md:inline text-xs font-medium tracking-wide">Admin</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Hero Banner -->
+  <section class="relative overflow-hidden border-b border-seafoam/25 bg-gradient-to-b from-slateTeal/40 via-abyssal to-abyssal">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-9 sm:py-13 text-center">
+      <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-slateTeal border border-seafoam/50 text-xs font-medium text-offwhite/90 mb-5 shadow-sm">
+        <span class="w-2 h-2 rounded-full bg-crimson animate-pulse"></span>
+        <span>Curated Viral Finds &bull; Shop the Reel by #Code</span>
+      </div>
+      <h1 class="font-serif text-3xl sm:text-5xl lg:text-6xl font-bold tracking-tight text-offwhite max-w-3xl mx-auto leading-tight">
+        Trending Finds Worth Every <span class="italic text-crimson">Rupee.</span>
+      </h1>
+      <p class="mt-4 text-sm sm:text-base text-offwhite/75 max-w-xl mx-auto leading-relaxed">
+        Skip the endless scrolling. Match the <strong class="text-offwhite">#Code</strong> from our Instagram Reels or browse handpicked fashion, kitchen tools, room decor &amp; gadgets.
+      </p>
+
+      <!-- Quick Category Filter Pills (Includes Saved ❤️ Tab) -->
+      <div id="category-pills" class="mt-8 flex flex-wrap items-center justify-center gap-2 sm:gap-3">
+        <!-- Dynamically rendered category pills -->
+      </div>
+    </div>
+  </section>
+
+  <!-- Main Storefront Grid Section -->
+  <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-8 sm:py-12">
+    <!-- Results Header & Sort -->
+    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-6 pb-4 border-b border-seafoam/20">
+      <div>
+        <h2 id="grid-heading" class="text-lg sm:text-xl font-semibold text-offwhite">All Finds</h2>
+        <p id="results-count" class="text-xs sm:text-sm text-offwhite/60 mt-0.5">Showing 8 trending products</p>
+      </div>
+      <div class="flex items-center gap-2">
+        <label for="sort-select" class="text-xs text-offwhite/70">Sort by:</label>
+        <select
+          id="sort-select"
+          onchange="renderProducts()"
+          class="bg-slateTeal text-offwhite text-xs sm:text-sm rounded-xl px-3 py-2 border border-seafoam/40 focus:outline-none focus:border-seafoam"
+        >
+          <option value="featured">Featured / Reels Order</option>
+          <option value="popular">Most Popular (Clicks)</option>
+          <option value="price-low">Price: Low to High</option>
+          <option value="price-high">Price: High to Low</option>
+        </select>
+      </div>
+    </div>
+
+    <!-- Responsive Product Grid -->
+    <div id="product-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5 sm:gap-6">
+      <!-- Product cards rendered here via JS -->
+    </div>
+
+    <!-- Empty State -->
+    <div id="empty-state" class="hidden text-center py-16 px-4 bg-slateTeal/30 rounded-2xl border border-seafoam/20">
+      <div class="w-14 h-14 mx-auto rounded-2xl bg-slateTeal flex items-center justify-center border border-seafoam/40 mb-4">
+        <svg class="w-7 h-7 text-offwhite/60" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-4.35-4.35M17 11A6 6 0 115 11a6 6 0 0112 0z" />
+        </svg>
+      </div>
+      <h3 id="empty-title" class="text-lg font-semibold text-offwhite">No matching finds yet</h3>
+      <p id="empty-subtitle" class="text-sm text-offwhite/65 mt-1 max-w-md mx-auto">Try clearing your search filter or switching to another category pill above.</p>
+      <button onclick="resetFilters()" class="mt-5 px-5 py-2.5 rounded-xl bg-crimson hover:bg-crimsonHover text-offwhite text-sm font-medium transition-colors">
+        Show All Finds
+      </button>
+    </div>
+  </main>
+
+  <!-- Clean Footer with Official Affiliate Disclosure & Quick Links -->
+  <footer class="bg-slateTeal/50 border-t border-seafoam/25 mt-12">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 sm:py-10 space-y-6">
+      <div class="flex flex-col md:flex-row items-start md:items-center justify-between gap-6">
+        <div class="max-w-2xl">
+          <span class="font-serif text-xl font-bold text-offwhite">The Viral <span class="text-crimson">Shelf</span></span>
+          <p class="text-xs text-offwhite/70 mt-2 leading-relaxed">
+            <strong>Disclosure:</strong> Some links on The Viral Shelf are affiliate links. If you buy through them, we may earn a small commission at no extra cost to you.
+          </p>
+        </div>
+        <!-- Quick Category Links -->
+        <div id="footer-category-links" class="flex flex-wrap gap-2 text-xs">
+          <!-- Populated dynamically -->
+        </div>
+      </div>
+
+      <div class="pt-5 border-t border-seafoam/20 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-offwhite/75">
+        <div class="flex items-center gap-4">
+          <button onclick="openSocialLink('instagram')" class="hover:text-offwhite underline underline-offset-4 transition-colors">Instagram</button>
+          <button onclick="openSocialLink('dealsChannel')" class="hover:text-offwhite underline underline-offset-4 transition-colors">Telegram / WhatsApp Deals</button>
+        </div>
+        <div class="font-medium bg-abyssal/60 px-4 py-2 rounded-xl border border-seafoam/30">
+          Created by <span class="text-offwhite font-semibold">Yogalakshmi</span> &bull; &copy; <span id="year-span"></span>
+        </div>
+      </div>
+    </div>
+  </footer>
+
+  <!-- =====================================================================
+       MODAL 1: ADMIN PASSWORD AUTHENTICATION
+  ====================================================================== -->
+  <div id="auth-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/75 backdrop-blur-sm p-4">
+    <div class="bg-slateTeal border border-seafoam/50 rounded-2xl max-w-md w-full p-6 sm:p-7 shadow-2xl relative">
+      <button onclick="closeAuthModal()" class="absolute top-4 right-4 text-offwhite/60 hover:text-offwhite p-1.5 rounded-lg hover:bg-abyssal/50" aria-label="Close modal">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+        </svg>
+      </button>
+
+      <div class="w-12 h-12 rounded-xl bg-abyssal border border-seafoam/50 flex items-center justify-center mb-4">
+        <svg class="w-6 h-6 text-crimson" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z" />
+        </svg>
+      </div>
+
+      <h3 class="font-serif text-2xl font-bold text-offwhite">Owner Vault Access</h3>
+      <p class="text-xs sm:text-sm text-offwhite/70 mt-1">Enter your owner password to view click analytics, manage finds, and update social bio links.</p>
+
+      <form id="auth-form" onsubmit="verifyAdminPassword(event)" class="mt-5 space-y-4">
+        <div>
+          <label for="admin-password-input" class="block text-xs font-medium text-offwhite/80 mb-1.5">Master Password</label>
+          <input
+            type="password"
+            id="admin-password-input"
+            required
+            placeholder="Enter password..."
+            class="w-full bg-abyssal text-offwhite placeholder-offwhite/40 text-sm rounded-xl px-4 py-3 border border-seafoam/50 focus:outline-none focus:border-crimson transition-colors"
+          />
+          <p id="auth-error" class="hidden text-xs text-red-300 mt-1.5 font-medium">Incorrect password. Access denied.</p>
+        </div>
+        <button type="submit" class="w-full py-3 rounded-xl bg-crimson hover:bg-crimsonHover text-offwhite font-semibold text-sm shadow-lg transition-all">
+          Unlock Dashboard
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <!-- =====================================================================
+       MODAL 2: OWNER ADMIN DASHBOARD (Analytics + Social Bio + Product Manager)
+  ====================================================================== -->
+  <div id="admin-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/80 backdrop-blur-sm p-3 sm:p-5 overflow-y-auto">
+    <div class="bg-abyssal border border-seafoam/60 rounded-2xl max-w-6xl w-full max-h-[92vh] flex flex-col shadow-2xl overflow-hidden my-auto">
+      <!-- Dashboard Top Bar -->
+      <div class="bg-slateTeal px-5 sm:px-6 py-4 border-b border-seafoam/40 flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <h3 class="font-serif text-xl sm:text-2xl font-bold text-offwhite flex items-center gap-2">
+            <span>The Viral Shelf</span>
+            <span class="text-xs font-sans uppercase tracking-wider px-2.5 py-0.5 rounded-full bg-crimson text-offwhite">Owner Admin</span>
+          </h3>
+          <p class="text-xs text-offwhite/70 mt-0.5">Track affiliate clicks, configure Instagram/Telegram links, and manage #Code items.</p>
+        </div>
+        <div class="flex flex-wrap items-center gap-2">
+          <button onclick="exportBackupJSON()" class="px-3 py-2 rounded-xl bg-abyssal hover:bg-abyssal/80 border border-seafoam/50 text-offwhite text-xs font-medium flex items-center gap-1.5 transition-colors" title="Download JSON Backup">
+            <svg class="w-4 h-4 text-seafoam" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" />
+            </svg>
+            <span>Export JSON</span>
+          </button>
+          <label class="px-3 py-2 rounded-xl bg-abyssal hover:bg-abyssal/80 border border-seafoam/50 text-offwhite text-xs font-medium flex items-center gap-1.5 cursor-pointer transition-colors" title="Import JSON Backup">
+            <svg class="w-4 h-4 text-seafoam" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12" />
+            </svg>
+            <span>Import JSON</span>
+            <input type="file" id="import-json-input" accept=".json" onchange="importBackupJSON(event)" class="hidden" />
+          </label>
+          <button onclick="closeAdminModal()" class="p-2 rounded-xl bg-abyssal/70 hover:bg-crimson text-offwhite transition-colors ml-1" aria-label="Close Admin Panel">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+            </svg>
+          </button>
+        </div>
+      </div>
+
+      <!-- Dashboard Body (Scrollable) -->
+      <div class="p-5 sm:p-6 overflow-y-auto space-y-7 flex-1">
+
+        <!-- Section 1: Live Click Analytics Summary -->
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+          <div class="bg-slateTeal/60 border border-seafoam/40 rounded-2xl p-4 flex items-center justify-between">
+            <div>
+              <span class="text-xs uppercase tracking-wider text-offwhite/65 block">Total Storefront Clicks</span>
+              <span id="stat-total-clicks" class="text-2xl sm:text-3xl font-bold text-offwhite mt-1 block">0</span>
+            </div>
+            <button onclick="resetAllClicks()" class="px-3 py-1.5 rounded-xl bg-abyssal hover:bg-crimson/80 border border-seafoam/40 text-xs text-offwhite/85 hover:text-offwhite transition-colors">
+              Reset Clicks
+            </button>
+          </div>
+
+          <div class="bg-slateTeal/60 border border-seafoam/40 rounded-2xl p-4">
+            <span class="text-xs uppercase tracking-wider text-offwhite/65 block">Top Performing Find</span>
+            <span id="stat-top-product" class="text-sm sm:text-base font-semibold text-offwhite mt-1.5 block truncate">No clicks yet</span>
+            <span id="stat-top-clicks" class="text-xs text-seafoam font-medium mt-0.5 block">0 affiliate clicks</span>
+          </div>
+
+          <div class="bg-slateTeal/60 border border-seafoam/40 rounded-2xl p-4">
+            <span class="text-xs uppercase tracking-wider text-offwhite/65 block">Active Shelf Products</span>
+            <span id="stat-total-products" class="text-2xl sm:text-3xl font-bold text-offwhite mt-1 block">8</span>
+            <span class="text-xs text-offwhite/60 mt-0.5 block">Across <span id="stat-total-cats">4</span> categories</span>
+          </div>
+        </div>
+
+        <!-- Section 2: Social Bio Links Settings -->
+        <div class="bg-slateTeal/45 border border-seafoam/40 rounded-2xl p-5">
+          <h4 class="text-base font-semibold text-offwhite mb-1">Social Bio Links Settings</h4>
+          <p class="text-xs text-offwhite/65 mb-4">Set your Instagram profile and Telegram/WhatsApp deal channel links for the top bio bar buttons.</p>
+          <form onsubmit="saveSocialLinks(event)" class="grid grid-cols-1 sm:grid-cols-3 gap-3 items-end">
+            <div>
+              <label class="block text-xs font-medium text-offwhite/80 mb-1">Instagram Profile URL</label>
+              <input type="url" id="social-insta-input" placeholder="https://instagram.com/yourhandle" class="w-full bg-abyssal text-offwhite text-sm rounded-xl px-3.5 py-2.5 border border-seafoam/40 focus:outline-none focus:border-seafoam" />
+            </div>
+            <div>
+              <label class="block text-xs font-medium text-offwhite/80 mb-1">Telegram / WhatsApp Channel URL</label>
+              <input type="url" id="social-deals-input" placeholder="https://t.me/yourchannel or WhatsApp link" class="w-full bg-abyssal text-offwhite text-sm rounded-xl px-3.5 py-2.5 border border-seafoam/40 focus:outline-none focus:border-seafoam" />
+            </div>
+            <div>
+              <button type="submit" class="w-full sm:w-auto px-5 py-2.5 rounded-xl bg-seafoam hover:bg-seafoam/80 text-offwhite text-xs sm:text-sm font-semibold transition-colors">
+                Save Bio Links
+              </button>
+            </div>
+          </form>
+        </div>
+
+        <!-- Section 3: Add / Edit Product Form -->
+        <div class="bg-slateTeal/50 border border-seafoam/40 rounded-2xl p-5">
+          <div class="flex items-center justify-between mb-4">
+            <h4 id="form-section-title" class="text-base sm:text-lg font-semibold text-offwhite">Add New Viral Product</h4>
+            <button id="cancel-edit-btn" onclick="resetProductForm()" class="hidden text-xs text-offwhite/70 hover:text-offwhite underline">Cancel Edit</button>
+          </div>
+          <form id="product-form" onsubmit="saveProduct(event)" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+            <input type="hidden" id="prod-id" />
+
+            <!-- Reels Find Code -->
+            <div>
+              <label class="block text-xs font-medium text-offwhite/80 mb-1">Reels Find Code *</label>
+              <input type="text" id="prod-code" required placeholder="e.g., #09" class="w-full bg-abyssal text-offwhite text-sm rounded-xl px-3.5 py-2.5 border border-seafoam/40 focus:outline-none focus:border-seafoam font-mono" />
+            </div>
+
+            <!-- Title -->
+            <div class="sm:col-span-2">
+              <label class="block text-xs font-medium text-offwhite/80 mb-1">Product Name *</label>
+              <input type="text" id="prod-title" required placeholder="e.g., Sunset Projection Lamp" class="w-full bg-abyssal text-offwhite text-sm rounded-xl px-3.5 py-2.5 border border-seafoam/40 focus:outline-none focus:border-seafoam" />
+            </div>
+
+            <!-- Category -->
+            <div>
+              <label class="block text-xs font-medium text-offwhite/80 mb-1">Category *</label>
+              <select id="prod-category" required class="w-full bg-abyssal text-offwhite text-sm rounded-xl px-3.5 py-2.5 border border-seafoam/40 focus:outline-none focus:border-seafoam">
+                <!-- Populated dynamically -->
+              </select>
+            </div>
+
+            <!-- Price in ₹ -->
+            <div>
+              <label class="block text-xs font-medium text-offwhite/80 mb-1">Price in ₹ (INR) *</label>
+              <input type="number" id="prod-price" required min="1" step="1" placeholder="e.g., 499" class="w-full bg-abyssal text-offwhite text-sm rounded-xl px-3.5 py-2.5 border border-seafoam/40 focus:outline-none focus:border-seafoam" />
+            </div>
+
+            <!-- Platform -->
+            <div>
+              <label class="block text-xs font-medium text-offwhite/80 mb-1">Platform *</label>
+              <select id="prod-platform" required class="w-full bg-abyssal text-offwhite text-sm rounded-xl px-3.5 py-2.5 border border-seafoam/40 focus:outline-none focus:border-seafoam">
+                <option value="Amazon">Amazon</option>
+                <option value="Myntra">Myntra</option>
+                <option value="Meesho">Meesho</option>
+                <option value="Ajio">Ajio</option>
+                <option value="Other">Other</option>
+              </select>
+            </div>
+
+            <!-- Image URL -->
+            <div class="sm:col-span-2">
+              <label class="block text-xs font-medium text-offwhite/80 mb-1">Image URL *</label>
+              <input type="url" id="prod-image" required placeholder="https://..." class="w-full bg-abyssal text-offwhite text-sm rounded-xl px-3.5 py-2.5 border border-seafoam/40 focus:outline-none focus:border-seafoam" />
+            </div>
+
+            <!-- Short Catchy 1-Line Hook -->
+            <div class="sm:col-span-2">
+              <label class="block text-xs font-medium text-offwhite/80 mb-1">Short Catchy 1-Line Hook *</label>
+              <input type="text" id="prod-hook" required placeholder="e.g., Instant golden-hour aesthetic glow for Reels & bedrooms" class="w-full bg-abyssal text-offwhite text-sm rounded-xl px-3.5 py-2.5 border border-seafoam/40 focus:outline-none focus:border-seafoam" />
+            </div>
+
+            <!-- Affiliate Link URL -->
+            <div class="sm:col-span-2">
+              <label class="block text-xs font-medium text-offwhite/80 mb-1">Affiliate Link URL *</label>
+              <input type="text" id="prod-link" required placeholder="https://amzn.to/... or EarnKaro link (or # for demo)" class="w-full bg-abyssal text-offwhite text-sm rounded-xl px-3.5 py-2.5 border border-seafoam/40 focus:outline-none focus:border-seafoam" />
+            </div>
+
+            <div class="sm:col-span-2 lg:col-span-4 flex justify-end pt-1">
+              <button type="submit" id="save-prod-btn" class="px-6 py-2.5 rounded-xl bg-crimson hover:bg-crimsonHover text-offwhite text-sm font-semibold shadow-md transition-all">
+                + Add Product to Shelf
+              </button>
+            </div>
+          </form>
+        </div>
+
+        <!-- Section 4: Manage Storefront Categories -->
+        <div class="bg-slateTeal/40 border border-seafoam/30 rounded-2xl p-5">
+          <h4 class="text-base font-semibold text-offwhite mb-2">Manage Storefront Categories</h4>
+          <p class="text-xs text-offwhite/65 mb-4">Add or remove categories. Changes reflect immediately on the storefront filter pills.</p>
+          <div class="flex flex-wrap items-center gap-2 mb-4" id="admin-category-list">
+            <!-- Category badges -->
+          </div>
+          <form onsubmit="addCategory(event)" class="flex flex-col sm:flex-row gap-2 max-w-md">
+            <input type="text" id="new-category-input" placeholder="New category name..." required class="flex-1 bg-abyssal text-offwhite text-sm rounded-xl px-3.5 py-2 border border-seafoam/40 focus:outline-none focus:border-seafoam" />
+            <button type="submit" class="px-4 py-2 rounded-xl bg-seafoam hover:bg-seafoam/80 text-offwhite text-xs font-semibold transition-colors">
+              Add Category
+            </button>
+          </form>
+        </div>
+
+        <!-- Section 5: Existing Products Inventory List with Click Counts & Reordering -->
+        <div>
+          <div class="flex items-center justify-between mb-3">
+            <h4 class="text-base sm:text-lg font-semibold text-offwhite">Manage Shelf Inventory (<span id="admin-prod-count">0</span>)</h4>
+            <button onclick="resetToDefaultData()" class="text-xs text-offwhite/60 hover:text-crimson underline transition-colors">Reset Sample Products</button>
+          </div>
+          <div class="overflow-x-auto rounded-2xl border border-seafoam/30">
+            <table class="w-full text-left border-collapse">
+              <thead>
+                <tr class="bg-slateTeal text-offwhite/80 text-xs uppercase tracking-wider border-b border-seafoam/30">
+                  <th class="py-3 px-4">Order</th>
+                  <th class="py-3 px-4">#Code &amp; Product</th>
+                  <th class="py-3 px-4">Category / Platform</th>
+                  <th class="py-3 px-4">Price</th>
+                  <th class="py-3 px-4">Clicks</th>
+                  <th class="py-3 px-4 text-right">Actions</th>
+                </tr>
+              </thead>
+              <tbody id="admin-product-tbody" class="divide-y divide-seafoam/20 bg-slateTeal/20 text-sm">
+                <!-- Populated dynamically -->
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </div>
+
+  <!-- =====================================================================
+       APPLICATION LOGIC (Vanilla JS + LocalStorage State)
+  ====================================================================== -->
+  <script>
+    // Master Admin Password
+    const MASTER_PASSWORD = 'thefuckingbitchgrowth76';
+
+    // LocalStorage Keys
+    const STORAGE_KEY_PRODUCTS = 'the_viral_shelf_products_v2';
+    const STORAGE_KEY_CATEGORIES = 'the_viral_shelf_categories_v2';
+    const STORAGE_KEY_WISHLIST = 'the_viral_shelf_wishlist_v2';
+    const STORAGE_KEY_SOCIAL = 'the_viral_shelf_social_v2';
+
+    // Default 4 Categories
+    const DEFAULT_CATEGORIES = ['Fashion', 'Kitchen', 'Room Decor', 'Gadgets'];
+
+    // Default Social Links
+    const DEFAULT_SOCIAL = {
+      instagram: '#',
+      dealsChannel: '#'
+    };
+
+    // 8 Realistic Starter Sample Products across the 4 categories with #01-#08 Find Codes
+    const DEFAULT_PRODUCTS = [
+      {
+        id: 'prod-1',
+        code: '#01',
+        title: 'Ribbed Gold-Plated Chunky Hoop Earrings Set (6 Pairs)',
+        category: 'Fashion',
+        platform: 'Myntra',
+        price: 349,
+        hook: 'Water-resistant 18K gold finish hoops that elevate any basic outfit.',
+        image: 'https://images.unsplash.com/photo-1630019852942-f89202989a59?auto=format&fit=crop&w=700&q=80',
+        link: 'https://www.amazon.in/s?k=gold+hoop+earrings+set+for+women',
+        clicks: 42
+      },
+      {
+        id: 'prod-2',
+        code: '#02',
+        title: 'Portable USB Rechargeable Mini Juice & Smoothie Blender',
+        category: 'Kitchen',
+        platform: 'Amazon',
+        price: 699,
+        hook: 'Blend fresh shakes anywhere in 30 seconds — viral 6-blade bottle.',
+        image: 'https://images.unsplash.com/photo-1570222094114-d054a817e56b?auto=format&fit=crop&w=700&q=80',
+        link: 'https://www.amazon.in/s?k=portable+usb+blender',
+        clicks: 68
+      },
+      {
+        id: 'prod-3',
+        code: '#03',
+        title: 'Warm Aesthetic Sunset Projection LED Ambient Lamp',
+        category: 'Room Decor',
+        platform: 'Meesho',
+        price: 449,
+        hook: 'Instant golden-hour glow for dreamy bedroom vibes & Reels lighting.',
+        image: 'https://images.unsplash.com/photo-1513506003901-1e6a229e2d15?auto=format&fit=crop&w=700&q=80',
+        link: 'https://www.amazon.in/s?k=sunset+projection+lamp',
+        clicks: 95
+      },
+      {
+        id: 'prod-4',
+        code: '#04',
+        title: '3-in-1 Foldable Magnetic Wireless Charging Station',
+        category: 'Gadgets',
+        platform: 'Amazon',
+        price: 1499,
+        hook: 'Declutter your desk — charges phone, watch & earbuds simultaneously.',
+        image: 'https://images.unsplash.com/photo-1586816879360-004f5b0c51e5?auto=format&fit=crop&w=700&q=80',
+        link: 'https://www.amazon.in/s?k=3+in+1+wireless+charging+station',
+        clicks: 54
+      },
+      {
+        id: 'prod-5',
+        code: '#05',
+        title: 'Vintage 90s Slim Rectangular UV400 Sunglasses',
+        category: 'Fashion',
+        platform: 'Meesho',
+        price: 399,
+        hook: 'Celeb-inspired retro frames under ₹400 that suit every face shape.',
+        image: 'https://images.unsplash.com/photo-1511499767150-a48a237f0083?auto=format&fit=crop&w=700&q=80',
+        link: 'https://www.amazon.in/s?k=retro+rectangular+sunglasses+women',
+        clicks: 37
+      },
+      {
+        id: 'prod-6',
+        code: '#06',
+        title: '2-in-1 Glass Olive Oil Sprayer & Dispenser Bottle (470ml)',
+        category: 'Kitchen',
+        platform: 'Amazon',
+        price: 429,
+        hook: 'Control oil calories effortlessly with fine mist spray + easy pour.',
+        image: 'https://images.unsplash.com/photo-1474979266404-7eaacbcd87c5?auto=format&fit=crop&w=700&q=80',
+        link: 'https://www.amazon.in/s?k=glass+olive+oil+sprayer+dispenser',
+        clicks: 61
+      },
+      {
+        id: 'prod-7',
+        code: '#07',
+        title: 'Nordic Matte Ceramic Donut Vase for Pampas Grass',
+        category: 'Room Decor',
+        platform: 'Myntra',
+        price: 549,
+        hook: 'Minimalist Pinterest-worthy centerpiece for shelves & coffee tables.',
+        image: 'https://images.unsplash.com/photo-1581783898377-1c85bf937427?auto=format&fit=crop&w=700&q=80',
+        link: 'https://www.amazon.in/s?k=ceramic+donut+vase+decor',
+        clicks: 49
+      },
+      {
+        id: 'prod-8',
+        code: '#08',
+        title: 'Clip-On Rechargeable Selfie Ring Light for Phone & Laptop',
+        category: 'Gadgets',
+        platform: 'Amazon',
+        price: 379,
+        hook: '3 color modes for crisp video calls, makeup & night photography.',
+        image: 'https://images.unsplash.com/photo-1516035069371-29a1b244cc32?auto=format&fit=crop&w=700&q=80',
+        link: 'https://www.amazon.in/s?k=clip+on+selfie+ring+light',
+        clicks: 73
+      }
+    ];
+
+    // App State
+    let products = [];
+    let categories = [];
+    let wishlist = [];
+    let socialLinks = { ...DEFAULT_SOCIAL };
+    let selectedCategory = 'All Finds';
+    let searchQuery = '';
+    let isAdminUnlocked = false;
+
+    // Initialize App on Load
+    window.addEventListener('DOMContentLoaded', () => {
+      document.getElementById('year-span').textContent = new Date().getFullYear();
+      loadStateFromStorage();
+      updateWishlistBadge();
+      renderCategoryPills();
+      renderFooterCategoryLinks();
+      checkUrlHashForCode();
+      renderProducts();
+
+      // Search Input Listener
+      const searchInput = document.getElementById('search-input');
+      searchInput.addEventListener('input', (e) => {
+        searchQuery = e.target.value.trim().toLowerCase();
+        const clearBtn = document.getElementById('clear-search-btn');
+        if (searchQuery.length > 0) {
+          clearBtn.classList.remove('hidden');
+        } else {
+          clearBtn.classList.add('hidden');
+        }
+        renderProducts();
+      });
+    });
+
+    // Support direct shared URL hash like #04
+    function checkUrlHashForCode() {
+      const hash = window.location.hash;
+      if (hash && /^#\d+$/i.test(hash)) {
+        const searchInput = document.getElementById('search-input');
+        searchInput.value = hash;
+        searchQuery = hash.toLowerCase();
+        document.getElementById('clear-search-btn').classList.remove('hidden');
+      }
+    }
+
+    // Load Data from LocalStorage with Fallback
+    function loadStateFromStorage() {
+      try {
+        const storedProds = localStorage.getItem(STORAGE_KEY_PRODUCTS);
+        const storedCats = localStorage.getItem(STORAGE_KEY_CATEGORIES);
+        const storedWish = localStorage.getItem(STORAGE_KEY_WISHLIST);
+        const storedSocial = localStorage.getItem(STORAGE_KEY_SOCIAL);
+
+        products = storedProds ? JSON.parse(storedProds) : [...DEFAULT_PRODUCTS];
+        categories = storedCats ? JSON.parse(storedCats) : [...DEFAULT_CATEGORIES];
+        wishlist = storedWish ? JSON.parse(storedWish) : [];
+        socialLinks = storedSocial ? JSON.parse(storedSocial) : { ...DEFAULT_SOCIAL };
+
+        if (!storedProds) saveProductsToStorage();
+        if (!storedCats) saveCategoriesToStorage();
+      } catch (err) {
+        console.error('Error loading storage:', err);
+        products = [...DEFAULT_PRODUCTS];
+        categories = [...DEFAULT_CATEGORIES];
+        wishlist = [];
+        socialLinks = { ...DEFAULT_SOCIAL };
+      }
+    }
+
+    function saveProductsToStorage() {
+      localStorage.setItem(STORAGE_KEY_PRODUCTS, JSON.stringify(products));
+    }
+
+    function saveCategoriesToStorage() {
+      localStorage.setItem(STORAGE_KEY_CATEGORIES, JSON.stringify(categories));
+    }
+
+    function saveWishlistToStorage() {
+      localStorage.setItem(STORAGE_KEY_WISHLIST, JSON.stringify(wishlist));
+    }
+
+    function saveSocialToStorage() {
+      localStorage.setItem(STORAGE_KEY_SOCIAL, JSON.stringify(socialLinks));
+    }
+
+    // Social Bio Bar Handler
+    function openSocialLink(platform) {
+      const url = socialLinks[platform];
+      if (!url || url === '#') {
+        const label = platform === 'instagram' ? 'Instagram profile' : 'Telegram / WhatsApp Deals channel';
+        showToast(`${label} link not configured yet — add it in Admin Panel!`);
+        return;
+      }
+      window.open(url, '_blank', 'noopener,noreferrer');
+    }
+
+    // Toast Notification Helper (Replaces alert)
+    function showToast(message, type = 'success') {
+      const container = document.getElementById('toast-container');
+      const toast = document.createElement('div');
+      const borderColor = type === 'error' ? 'border-crimson' : 'border-seafoam';
+      toast.className = `pointer-events-auto bg-slateTeal text-offwhite text-xs sm:text-sm font-medium px-4 py-3 rounded-xl border ${borderColor} shadow-xl flex items-center gap-2.5 transition-all duration-300 translate-y-2 opacity-0`;
+      toast.innerHTML = `
+        <span class="w-2 h-2 rounded-full ${type === 'error' ? 'bg-crimson' : 'bg-emerald-400'} shrink-0"></span>
+        <span>${escapeHTML(message)}</span>
+      `;
+      container.appendChild(toast);
+
+      requestAnimationFrame(() => {
+        toast.classList.remove('translate-y-2', 'opacity-0');
+      });
+
+      setTimeout(() => {
+        toast.classList.add('translate-y-2', 'opacity-0');
+        setTimeout(() => toast.remove(), 300);
+      }, 3200);
+    }
+
+    // Escape HTML to prevent XSS
+    function escapeHTML(str) {
+      const div = document.createElement('div');
+      div.textContent = String(str ?? '');
+      return div.innerHTML;
+    }
+
+    // Wishlist Functions
+    function toggleWishlist(productId) {
+      const idx = wishlist.indexOf(productId);
+      const item = products.find(p => p.id === productId);
+      if (idx === -1) {
+        wishlist.push(productId);
+        showToast(`Saved ${item ? item.code : 'item'} to your wishlist ❤️`);
+      } else {
+        wishlist.splice(idx, 1);
+        showToast(`Removed ${item ? item.code : 'item'} from wishlist`);
+      }
+      saveWishlistToStorage();
+      updateWishlistBadge();
+      renderCategoryPills();
+      renderProducts();
+    }
+
+    function updateWishlistBadge() {
+      const validSaved = wishlist.filter(id => products.some(p => p.id === id));
+      document.getElementById('wishlist-count-badge').textContent = validSaved.length;
+    }
+
+    function toggleWishlistFilter() {
+      if (selectedCategory === 'Saved') {
+        selectCategory('All Finds');
+      } else {
+        selectCategory('Saved');
+      }
+    }
+
+    // Render Category Filter Pills + Saved ❤️ Tab
+    function renderCategoryPills() {
+      const pillContainer = document.getElementById('category-pills');
+      const savedCount = wishlist.filter(id => products.some(p => p.id === id)).length;
+      const allTabs = ['All Finds', ...categories, 'Saved'];
+
+      pillContainer.innerHTML = allTabs.map(cat => {
+        const isActive = selectedCategory === cat;
+        const baseClasses = 'px-4 sm:px-5 py-2 sm:py-2.5 rounded-full text-xs sm:text-sm font-medium transition-all cursor-pointer border inline-flex items-center gap-1.5';
+        const activeClasses = isActive
+          ? 'bg-crimson border-crimson text-offwhite shadow-lg shadow-crimson/25'
+          : 'bg-slateTeal/70 border-seafoam/40 text-offwhite/80 hover:bg-slateTeal hover:text-offwhite hover:border-seafoam';
+
+        const displayLabel = cat === 'Saved' ? `Saved ❤️ (${savedCount})` : escapeHTML(cat);
+
+        return `
+          <button onclick="selectCategory('${escapeHTML(cat)}')" class="${baseClasses} ${activeClasses}">
+            ${displayLabel}
+          </button>
+        `;
+      }).join('');
+    }
+
+    function renderFooterCategoryLinks() {
+      const container = document.getElementById('footer-category-links');
+      container.innerHTML = ['All Finds', ...categories].map(cat => `
+        <button onclick="selectCategory('${escapeHTML(cat)}'); window.scrollTo({top: 0, behavior: 'smooth'});" class="px-3 py-1.5 rounded-lg bg-abyssal/60 hover:bg-abyssal border border-seafoam/30 text-offwhite/80 hover:text-offwhite transition-colors">
+          ${escapeHTML(cat)}
+        </button>
+      `).join('');
+    }
+
+    function selectCategory(cat) {
+      selectedCategory = cat;
+      renderCategoryPills();
+      renderProducts();
+    }
+
+    function clearSearch() {
+      const searchInput = document.getElementById('search-input');
+      searchInput.value = '';
+      searchQuery = '';
+      document.getElementById('clear-search-btn').classList.add('hidden');
+      if (window.location.hash) {
+        history.replaceState(null, '', window.location.pathname + window.location.search);
+      }
+      renderProducts();
+    }
+
+    function resetFilters(e) {
+      if (e) e.preventDefault();
+      selectedCategory = 'All Finds';
+      clearSearch();
+      renderCategoryPills();
+      renderProducts();
+    }
+
+    // Track Affiliate CTA Clicks & Open Link
+    function handleAffiliateClick(event, productId) {
+      const item = products.find(p => p.id === productId);
+      if (!item) return;
+
+      item.clicks = (Number(item.clicks) || 0) + 1;
+      saveProductsToStorage();
+
+      // Re-render if currently sorted by popularity
+      if (document.getElementById('sort-select').value === 'popular') {
+        renderProducts();
+      }
+
+      if (!item.link || item.link === '#') {
+        event.preventDefault();
+        showToast(`Demo Preview: ${item.code} opens your ${item.platform || 'Affiliate'} link! (+1 click tracked)`);
+      }
+    }
+
+    // Render Storefront Product Cards
+    function renderProducts() {
+      const grid = document.getElementById('product-grid');
+      const emptyState = document.getElementById('empty-state');
+      const emptyTitle = document.getElementById('empty-title');
+      const emptySub = document.getElementById('empty-subtitle');
+      const heading = document.getElementById('grid-heading');
+      const countLabel = document.getElementById('results-count');
+      const sortValue = document.getElementById('sort-select').value;
+
+      // Normalize search query for Find Code matching (supports "04" or "#04")
+      const normalizedQuery = searchQuery.replace(/^#/, '');
+
+      // Filter by category/wishlist and search query
+      let filtered = products.filter(item => {
+        const matchesCategory =
+          selectedCategory === 'All Finds'
+            ? true
+            : selectedCategory === 'Saved'
+            ? wishlist.includes(item.id)
+            : item.category === selectedCategory;
+
+        const itemCodeClean = (item.code || '').toLowerCase().replace(/^#/, '');
+        const matchesSearch =
+          !searchQuery ||
+          item.title.toLowerCase().includes(searchQuery) ||
+          item.category.toLowerCase().includes(searchQuery) ||
+          (item.platform && item.platform.toLowerCase().includes(searchQuery)) ||
+          (item.hook && item.hook.toLowerCase().includes(searchQuery)) ||
+          (item.code && item.code.toLowerCase().includes(searchQuery)) ||
+          (normalizedQuery && itemCodeClean.includes(normalizedQuery));
+
+        return matchesCategory && matchesSearch;
+      });
+
+      // Sort items
+      if (sortValue === 'popular') {
+        filtered.sort((a, b) => (Number(b.clicks) || 0) - (Number(a.clicks) || 0));
+      } else if (sortValue === 'price-low') {
+        filtered.sort((a, b) => Number(a.price) - Number(b.price));
+      } else if (sortValue === 'price-high') {
+        filtered.sort((a, b) => Number(b.price) - Number(a.price));
+      }
+
+      // Update Heading & Count
+      if (selectedCategory === 'Saved') {
+        heading.textContent = 'Your Saved Wishlist ❤️';
+      } else if (selectedCategory === 'All Finds') {
+        heading.textContent = 'All Viral Finds';
+      } else {
+        heading.textContent = `${selectedCategory} Finds`;
+      }
+      countLabel.textContent = `Showing ${filtered.length} ${filtered.length === 1 ? 'item' : 'items'}`;
+
+      if (filtered.length === 0) {
+        grid.innerHTML = '';
+        if (selectedCategory === 'Saved') {
+          emptyTitle.textContent = 'Your wishlist is empty';
+          emptySub.textContent = 'Tap the heart icon on any viral find to save it here for later!';
+        } else {
+          emptyTitle.textContent = 'No matching finds yet';
+          emptySub.textContent = 'Try clearing your search filter or switching to another category pill above.';
+        }
+        emptyState.classList.remove('hidden');
+        return;
+      }
+
+      emptyState.classList.add('hidden');
+
+      grid.innerHTML = filtered.map(item => {
+        const formattedPrice = Number(item.price).toLocaleString('en-IN');
+        const isSaved = wishlist.includes(item.id);
+        const fallbackImg = `https://placehold.co/600x600/12484C/E2E2E0?text=${encodeURIComponent(item.code || item.category)}`;
+
+        return `
+          <article class="group bg-slateTeal rounded-2xl border border-seafoam/35 hover:border-seafoam overflow-hidden flex flex-col shadow-lg hover:shadow-2xl hover:-translate-y-1 transition-all duration-300">
+            <!-- Image Container -->
+            <div class="relative aspect-square bg-abyssal overflow-hidden">
+              <img
+                src="${escapeHTML(item.image)}"
+                alt="${escapeHTML(item.title)}"
+                onerror="this.onerror=null;this.src='${fallbackImg}';"
+                loading="lazy"
+                class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
+              />
+              <!-- Top Badges: Reels Find Code + Wishlist Heart Button -->
+              <div class="absolute top-3 left-3 right-3 flex items-center justify-between gap-2">
+                <span class="px-2.5 py-1 rounded-lg bg-abyssal/90 backdrop-blur-md border border-seafoam/60 text-xs font-mono font-bold text-offwhite shadow-md tracking-wide">
+                  ${escapeHTML(item.code || '#00')}
+                </span>
+
+                <button
+                  onclick="toggleWishlist('${item.id}')"
+                  title="${isSaved ? 'Remove from Wishlist' : 'Save for Later'}"
+                  aria-label="${isSaved ? 'Remove from Wishlist' : 'Save for Later'}"
+                  class="w-9 h-9 rounded-full backdrop-blur-md border flex items-center justify-center shadow-md transition-all ${
+                    isSaved
+                      ? 'bg-crimson border-crimson text-offwhite scale-105'
+                      : 'bg-abyssal/80 border-seafoam/50 text-offwhite/85 hover:text-offwhite hover:border-crimson'
+                  }"
+                >
+                  <svg class="w-4 h-4" fill="${isSaved ? 'currentColor' : 'none'}" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M4.318 6.318a4.5 4.5 0 000 6.364L12 20.364l7.682-7.682a4.5 4.5 0 00-6.364-6.364L12 7.636l-1.318-1.318a4.5 4.5 0 00-6.364 0z" />
+                  </svg>
+                </button>
+              </div>
+
+              <!-- Bottom Image Overlay Badges: Category & Platform -->
+              <div class="absolute bottom-3 left-3 right-3 flex items-center justify-between gap-2 pointer-events-none">
+                <span class="px-2.5 py-1 rounded-lg bg-abyssal/85 backdrop-blur-md border border-seafoam/45 text-[11px] font-medium text-offwhite">
+                  ${escapeHTML(item.category)}
+                </span>
+                ${item.platform ? `
+                  <span class="px-2.5 py-1 rounded-lg bg-seafoam/95 text-[11px] font-semibold text-offwhite shadow-sm">
+                    ${escapeHTML(item.platform)}
+                  </span>
+                ` : ''}
+              </div>
+            </div>
+
+            <!-- Card Content -->
+            <div class="p-4 sm:p-5 flex-1 flex flex-col justify-between">
+              <div>
+                <h3 class="text-sm sm:text-base font-semibold text-offwhite leading-snug line-clamp-2 group-hover:text-white">
+                  ${escapeHTML(item.title)}
+                </h3>
+                ${item.hook ? `
+                  <p class="mt-1.5 text-xs text-offwhite/70 line-clamp-2 leading-relaxed">
+                    ${escapeHTML(item.hook)}
+                  </p>
+                ` : ''}
+              </div>
+
+              <div class="mt-4 pt-3 border-t border-seafoam/25">
+                <div class="flex items-baseline justify-between mb-3">
+                  <div>
+                    <span class="text-[11px] uppercase tracking-wider text-offwhite/60 block">Deal Price</span>
+                    <span class="text-lg sm:text-xl font-bold text-offwhite">₹${formattedPrice}</span>
+                  </div>
+                  <!-- One-Click Share Button (Copies direct link with #code hash) -->
+                  <button
+                    onclick="shareProduct('${item.id}')"
+                    title="Share ${escapeHTML(item.code || '')}"
+                    aria-label="Share this find"
+                    class="p-2 rounded-xl bg-abyssal/70 hover:bg-abyssal border border-seafoam/40 text-offwhite/80 hover:text-offwhite transition-colors flex items-center gap-1 text-xs"
+                  >
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                      <path stroke-linecap="round" stroke-linejoin="round" d="M8.684 13.342C8.886 12.938 9 12.482 9 12c0-.482-.114-.938-.316-1.342m0 2.684a3 3 0 110-2.684m0 2.684l6.632 3.316m-6.632-6l6.632-3.316m0 0a3 3 0 105.367-2.684 3 3 0 00-5.367 2.684zm0 9.316a3 3 0 105.368 2.684 3 3 0 00-5.368-2.684z" />
+                    </svg>
+                  </button>
+                </div>
+
+                <!-- Primary Action CTA Button -->
+                <a
+                  href="${escapeHTML(item.link || '#')}"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  onclick="handleAffiliateClick(event, '${item.id}')"
+                  class="w-full py-2.5 px-4 rounded-xl bg-crimson hover:bg-crimsonHover text-offwhite text-xs sm:text-sm font-semibold flex items-center justify-center gap-1.5 shadow-md hover:shadow-crimson/30 transition-all"
+                >
+                  <span>Check Price / Buy</span>
+                  <span aria-hidden="true">&rarr;</span>
+                </a>
+              </div>
+            </div>
+          </article>
+        `;
+      }).join('');
+    }
+
+    // Share Product Link with #code hash (Web Share API + Fallback Clipboard Copy)
+    function shareProduct(productId) {
+      const item = products.find(p => p.id === productId);
+      if (!item) return;
+
+      const baseUrl = window.location.href.split('#')[0];
+      const directShareUrl = `${baseUrl}${item.code || ''}`;
+      const shareText = `Check out Find ${item.code} on The Viral Shelf: ${item.title} (₹${Number(item.price).toLocaleString('en-IN')})`;
+
+      if (navigator.share) {
+        navigator.share({
+          title: `The Viral Shelf — ${item.code}`,
+          text: shareText,
+          url: directShareUrl
+        }).catch(() => {});
+      } else {
+        const tempInput = document.createElement('textarea');
+        tempInput.value = `${shareText} — ${directShareUrl}`;
+        document.body.appendChild(tempInput);
+        tempInput.select();
+        try {
+          document.execCommand('copy');
+          showToast(`Copied link for ${item.code} to clipboard!`);
+        } catch (err) {
+          showToast('Unable to copy link', 'error');
+        }
+        document.body.removeChild(tempInput);
+      }
+    }
+
+    /* =====================================================================
+       ADMIN AUTHENTICATION & DASHBOARD FUNCTIONS
+    ====================================================================== */
+    function openAdminAuth() {
+      if (isAdminUnlocked) {
+        openAdminDashboard();
+        return;
+      }
+      document.getElementById('auth-error').classList.add('hidden');
+      document.getElementById('admin-password-input').value = '';
+      const authModal = document.getElementById('auth-modal');
+      authModal.classList.remove('hidden');
+      authModal.classList.add('flex');
+      setTimeout(() => document.getElementById('admin-password-input').focus(), 100);
+    }
+
+    function closeAuthModal() {
+      const authModal = document.getElementById('auth-modal');
+      authModal.classList.add('hidden');
+      authModal.classList.remove('flex');
+    }
+
+    function verifyAdminPassword(e) {
+      e.preventDefault();
+      const inputVal = document.getElementById('admin-password-input').value;
+      if (inputVal === MASTER_PASSWORD) {
+        isAdminUnlocked = true;
+        closeAuthModal();
+        openAdminDashboard();
+        showToast('Welcome back, Yogalakshmi!');
+      } else {
+        document.getElementById('auth-error').classList.remove('hidden');
+      }
+    }
+
+    function openAdminDashboard() {
+      populateAdminCategoryDropdown();
+      populateSocialLinksForm();
+      suggestNextFindCode();
+      renderAdminAnalytics();
+      renderAdminCategoryList();
+      renderAdminProductTable();
+      const adminModal = document.getElementById('admin-modal');
+      adminModal.classList.remove('hidden');
+      adminModal.classList.add('flex');
+    }
+
+    function closeAdminModal() {
+      const adminModal = document.getElementById('admin-modal');
+      adminModal.classList.add('hidden');
+      adminModal.classList.remove('flex');
+      resetProductForm();
+    }
+
+    // Live Click Analytics Summary
+    function renderAdminAnalytics() {
+      const totalClicks = products.reduce((sum, p) => sum + (Number(p.clicks) || 0), 0);
+      document.getElementById('stat-total-clicks').textContent = totalClicks.toLocaleString('en-IN');
+      document.getElementById('stat-total-products').textContent = products.length;
+      document.getElementById('stat-total-cats').textContent = categories.length;
+
+      if (products.length === 0 || totalClicks === 0) {
+        document.getElementById('stat-top-product').textContent = 'No clicks recorded yet';
+        document.getElementById('stat-top-clicks').textContent = '0 affiliate clicks';
+        return;
+      }
+
+      const topItem = [...products].sort((a, b) => (Number(b.clicks) || 0) - (Number(a.clicks) || 0))[0];
+      document.getElementById('stat-top-product').textContent = `${topItem.code} — ${topItem.title}`;
+      document.getElementById('stat-top-clicks').textContent = `${Number(topItem.clicks) || 0} affiliate clicks`;
+    }
+
+    function resetAllClicks() {
+      products = products.map(p => ({ ...p, clicks: 0 }));
+      saveProductsToStorage();
+      renderAdminAnalytics();
+      renderAdminProductTable();
+      renderProducts();
+      showToast('All click counters reset to 0.');
+    }
+
+    // Social Bio Links Settings
+    function populateSocialLinksForm() {
+      document.getElementById('social-insta-input').value =
+        socialLinks.instagram && socialLinks.instagram !== '#' ? socialLinks.instagram : '';
+      document.getElementById('social-deals-input').value =
+        socialLinks.dealsChannel && socialLinks.dealsChannel !== '#' ? socialLinks.dealsChannel : '';
+    }
+
+    function saveSocialLinks(e) {
+      e.preventDefault();
+      const insta = document.getElementById('social-insta-input').value.trim();
+      const deals = document.getElementById('social-deals-input').value.trim();
+      socialLinks = {
+        instagram: insta || '#',
+        dealsChannel: deals || '#'
+      };
+      saveSocialToStorage();
+      showToast('Social Bio links updated!');
+    }
+
+    // Auto-suggest Next Reels Find Code (#09, #10, etc.)
+    function suggestNextFindCode() {
+      let maxNum = 0;
+      products.forEach(p => {
+        const match = String(p.code || '').match(/(\d+)/);
+        if (match) {
+          const num = parseInt(match[1], 10);
+          if (num > maxNum) maxNum = num;
+        }
+      });
+      const nextNum = maxNum + 1;
+      const formatted = `#${String(nextNum).padStart(2, '0')}`;
+      document.getElementById('prod-code').value = formatted;
+    }
+
+    function populateAdminCategoryDropdown() {
+      const select = document.getElementById('prod-category');
+      select.innerHTML = categories
+        .map(cat => `<option value="${escapeHTML(cat)}">${escapeHTML(cat)}</option>`)
+        .join('');
+    }
+
+    function renderAdminCategoryList() {
+      const list = document.getElementById('admin-category-list');
+      list.innerHTML = categories.map(cat => `
+        <span class="inline-flex items-center gap-2 px-3 py-1.5 rounded-xl bg-abyssal border border-seafoam/40 text-xs font-medium text-offwhite">
+          <span>${escapeHTML(cat)}</span>
+          ${categories.length > 1 ? `
+            <button type="button" onclick="deleteCategory('${escapeHTML(cat)}')" class="text-offwhite/50 hover:text-crimson transition-colors" title="Remove Category">
+              &times;
+            </button>
+          ` : ''}
+        </span>
+      `).join('');
+    }
+
+    function addCategory(e) {
+      e.preventDefault();
+      const input = document.getElementById('new-category-input');
+      const newCat = input.value.trim();
+      if (!newCat) return;
+
+      if (categories.some(c => c.toLowerCase() === newCat.toLowerCase())) {
+        showToast('Category already exists!', 'error');
+        return;
+      }
+
+      categories.push(newCat);
+      saveCategoriesToStorage();
+      input.value = '';
+      populateAdminCategoryDropdown();
+      renderAdminCategoryList();
+      renderAdminAnalytics();
+      renderCategoryPills();
+      renderFooterCategoryLinks();
+      showToast(`Category "${newCat}" added!`);
+    }
+
+    function deleteCategory(catName) {
+      if (categories.length <= 1) {
+        showToast('At least one category is required.', 'error');
+        return;
+      }
+      categories = categories.filter(c => c !== catName);
+      if (selectedCategory === catName) selectedCategory = 'All Finds';
+      saveCategoriesToStorage();
+      populateAdminCategoryDropdown();
+      renderAdminCategoryList();
+      renderAdminAnalytics();
+      renderCategoryPills();
+      renderFooterCategoryLinks();
+      renderProducts();
+      showToast(`Removed category "${catName}".`);
+    }
+
+    // Reorder Products Up/Down
+    function moveProduct(index, direction) {
+      const targetIndex = index + direction;
+      if (targetIndex < 0 || targetIndex >= products.length) return;
+      const temp = products[index];
+      products[index] = products[targetIndex];
+      products[targetIndex] = temp;
+      saveProductsToStorage();
+      renderAdminProductTable();
+      renderProducts();
+    }
+
+    function renderAdminProductTable() {
+      const tbody = document.getElementById('admin-product-tbody');
+      document.getElementById('admin-prod-count').textContent = products.length;
+
+      if (products.length === 0) {
+        tbody.innerHTML = `
+          <tr>
+            <td colspan="6" class="py-8 text-center text-offwhite/60 text-xs">No products on the shelf yet. Add one above!</td>
+          </tr>
+        `;
+        return;
+      }
+
+      tbody.innerHTML = products.map((item, idx) => `
+        <tr class="hover:bg-slateTeal/40 transition-colors">
+          <td class="py-3 px-4 whitespace-nowrap">
+            <div class="inline-flex flex-col gap-0.5">
+              <button onclick="moveProduct(${idx}, -1)" ${idx === 0 ? 'disabled' : ''} class="px-1.5 py-0.5 rounded bg-abyssal hover:bg-seafoam disabled:opacity-30 text-[10px] text-offwhite" title="Move Up">&uarr;</button>
+              <button onclick="moveProduct(${idx}, 1)" ${idx === products.length - 1 ? 'disabled' : ''} class="px-1.5 py-0.5 rounded bg-abyssal hover:bg-seafoam disabled:opacity-30 text-[10px] text-offwhite" title="Move Down">&darr;</button>
+            </div>
+          </td>
+          <td class="py-3 px-4">
+            <div class="flex items-center gap-3">
+              <img src="${escapeHTML(item.image)}" onerror="this.src='https://placehold.co/100x100/12484C/E2E2E0?text=Item'" class="w-10 h-10 rounded-lg object-cover bg-abyssal shrink-0 border border-seafoam/30" />
+              <div class="max-w-xs">
+                <div class="flex items-center gap-1.5">
+                  <span class="px-1.5 py-0.5 rounded bg-abyssal border border-seafoam/50 font-mono text-[11px] font-bold text-offwhite">${escapeHTML(item.code || '#00')}</span>
+                  <p class="font-medium text-offwhite truncate">${escapeHTML(item.title)}</p>
+                </div>
+                <p class="text-[11px] text-offwhite/60 truncate mt-0.5">${escapeHTML(item.hook || '')}</p>
+              </div>
+            </div>
+          </td>
+          <td class="py-3 px-4 text-xs text-offwhite/85">
+            <span class="block font-medium">${escapeHTML(item.category)}</span>
+            <span class="text-[11px] text-seafoam">${escapeHTML(item.platform || 'Amazon')}</span>
+          </td>
+          <td class="py-3 px-4 font-semibold text-offwhite whitespace-nowrap">₹${Number(item.price).toLocaleString('en-IN')}</td>
+          <td class="py-3 px-4 whitespace-nowrap">
+            <span class="px-2.5 py-1 rounded-full bg-abyssal border border-seafoam/50 text-xs font-semibold text-offwhite">
+              ${Number(item.clicks) || 0} clicks
+            </span>
+          </td>
+          <td class="py-3 px-4 text-right whitespace-nowrap space-x-1.5">
+            <button onclick="editProduct('${item.id}')" class="px-2.5 py-1.5 rounded-lg bg-seafoam/80 hover:bg-seafoam text-offwhite text-xs font-medium transition-colors">
+              Edit
+            </button>
+            <button onclick="deleteProduct('${item.id}')" class="px-2.5 py-1.5 rounded-lg bg-crimson/80 hover:bg-crimson text-offwhite text-xs font-medium transition-colors">
+              Delete
+            </button>
+          </td>
+        </tr>
+      `).join('');
+    }
+
+    function saveProduct(e) {
+      e.preventDefault();
+      const id = document.getElementById('prod-id').value;
+      let code = document.getElementById('prod-code').value.trim();
+      if (code && !code.startsWith('#')) code = '#' + code;
+
+      const title = document.getElementById('prod-title').value.trim();
+      const category = document.getElementById('prod-category').value;
+      const platform = document.getElementById('prod-platform').value;
+      const price = Number(document.getElementById('prod-price').value);
+      const image = document.getElementById('prod-image').value.trim();
+      const hook = document.getElementById('prod-hook').value.trim();
+      const link = document.getElementById('prod-link').value.trim();
+
+      if (id) {
+        const index = products.findIndex(p => p.id === id);
+        if (index !== -1) {
+          const existingClicks = Number(products[index].clicks) || 0;
+          products[index] = { id, code, title, category, platform, price, image, hook, link, clicks: existingClicks };
+          showToast(`Updated ${code} successfully!`);
+        }
+      } else {
+        const newProduct = {
+          id: 'prod-' + Date.now(),
+          code,
+          title,
+          category,
+          platform,
+          price,
+          image,
+          hook,
+          link,
+          clicks: 0
+        };
+        products.unshift(newProduct);
+        showToast(`Added ${code} to The Viral Shelf!`);
+      }
+
+      saveProductsToStorage();
+      resetProductForm();
+      renderAdminAnalytics();
+      renderAdminProductTable();
+      renderProducts();
+    }
+
+    function editProduct(id) {
+      const item = products.find(p => p.id === id);
+      if (!item) return;
+
+      document.getElementById('prod-id').value = item.id;
+      document.getElementById('prod-code').value = item.code || '';
+      document.getElementById('prod-title').value = item.title;
+      document.getElementById('prod-category').value = item.category;
+      document.getElementById('prod-platform').value = item.platform || 'Amazon';
+      document.getElementById('prod-price').value = item.price;
+      document.getElementById('prod-image').value = item.image;
+      document.getElementById('prod-hook').value = item.hook || '';
+      document.getElementById('prod-link').value = item.link;
+
+      document.getElementById('form-section-title').textContent = `Edit Product (${item.code || 'Item'})`;
+      document.getElementById('save-prod-btn').textContent = 'Save Changes';
+      document.getElementById('cancel-edit-btn').classList.remove('hidden');
+
+      document.querySelector('#admin-modal .overflow-y-auto').scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function resetProductForm() {
+      document.getElementById('product-form').reset();
+      document.getElementById('prod-id').value = '';
+      suggestNextFindCode();
+      document.getElementById('form-section-title').textContent = 'Add New Viral Product';
+      document.getElementById('save-prod-btn').textContent = '+ Add Product to Shelf';
+      document.getElementById('cancel-edit-btn').classList.add('hidden');
+    }
+
+    function deleteProduct(id) {
+      products = products.filter(p => p.id !== id);
+      wishlist = wishlist.filter(wId => wId !== id);
+      saveProductsToStorage();
+      saveWishlistToStorage();
+      updateWishlistBadge();
+      renderAdminAnalytics();
+      renderAdminProductTable();
+      renderCategoryPills();
+      renderProducts();
+      showToast('Product removed from shelf.');
+    }
+
+    function resetToDefaultData() {
+      products = [...DEFAULT_PRODUCTS];
+      categories = [...DEFAULT_CATEGORIES];
+      saveProductsToStorage();
+      saveCategoriesToStorage();
+      populateAdminCategoryDropdown();
+      renderAdminCategoryList();
+      renderAdminAnalytics();
+      renderAdminProductTable();
+      renderCategoryPills();
+      renderFooterCategoryLinks();
+      renderProducts();
+      suggestNextFindCode();
+      showToast('Restored default sample catalog.');
+    }
+
+    /* =====================================================================
+       JSON EXPORT & IMPORT BACKUP
+    ====================================================================== */
+    function exportBackupJSON() {
+      const backupData = {
+        storeName: 'The Viral Shelf',
+        exportedAt: new Date().toISOString(),
+        socialLinks,
+        categories,
+        products
+      };
+      const blob = new Blob([JSON.stringify(backupData, null, 2)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `the-viral-shelf-backup-${new Date().toISOString().slice(0, 10)}.json`;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+      showToast('JSON backup downloaded!');
+    }
+
+    function importBackupJSON(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+
+      const reader = new FileReader();
+      reader.onload = function (e) {
+        try {
+          const parsed = JSON.parse(e.target.result);
+          if (Array.isArray(parsed.products) && Array.isArray(parsed.categories)) {
+            products = parsed.products;
+            categories = parsed.categories;
+            if (parsed.socialLinks) {
+              socialLinks = parsed.socialLinks;
+              saveSocialToStorage();
+              populateSocialLinksForm();
+            }
+            saveProductsToStorage();
+            saveCategoriesToStorage();
+            populateAdminCategoryDropdown();
+            renderAdminCategoryList();
+            renderAdminAnalytics();
+            renderAdminProductTable();
+            renderCategoryPills();
+            renderFooterCategoryLinks();
+            renderProducts();
+            suggestNextFindCode();
+            showToast('Backup restored successfully!');
+          } else {
+            showToast('Invalid backup file format.', 'error');
+          }
+        } catch (err) {
+          showToast('Could not read JSON file.', 'error');
+        }
+        event.target.value = '';
+      };
+      reader.readAsText(file);
+    }
+  </script>
+</body>
+</html>
